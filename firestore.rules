@@ -1,0 +1,384 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Global Hardened Primitives
+    // -------------------------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidEmail(val) {
+      return val is string
+        && val.size() >= 3
+        && val.size() <= 160
+        && val.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    function isValidIsoDate(val) {
+      return val is string
+        && val.size() == 10
+        && val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidOptionalIsoDate(val) {
+      return val is string
+        && val.size() <= 20
+        && (val == '' || val.matches('^\\d{4}-\\d{2}-\\d{2}$'));
+    }
+
+    function isValidEmploymentType(val) {
+      return val is string
+        && val.size() <= 64
+        && val in ['Full-time', 'Part-time', 'Contract', 'Internship', 'Freelance'];
+    }
+
+    function isValidApplicationStatus(val) {
+      return val is string
+        && val.size() <= 48
+        && val in [
+          'Applied',
+          'Under Review',
+          'Interview Scheduled',
+          'Technical Round',
+          'HR Round',
+          'Offered',
+          'Rejected'
+        ];
+    }
+
+    function isValidAuthProvider(val) {
+      return val is string
+        && val.size() <= 32
+        && val in ['google', 'email', 'both'];
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints (Anti-Update-Gap)
+    // -------------------------------------------------------------------------
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'email',
+          'fullName',
+          'avatarUrl',
+          'phone',
+          'location',
+          'headline',
+          'linkedinUrl',
+          'portfolioUrl',
+          'authProvider',
+          'googleConnected',
+          'googleEmail',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'email',
+          'fullName',
+          'avatarUrl',
+          'phone',
+          'location',
+          'headline',
+          'linkedinUrl',
+          'portfolioUrl',
+          'authProvider',
+          'googleConnected',
+          'googleEmail',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && isValidId(data.uid)
+        && isValidEmail(data.email)
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 160
+        && data.avatarUrl is string && data.avatarUrl.size() <= 512
+        && data.phone is string && data.phone.size() <= 48
+        && data.location is string && data.location.size() <= 160
+        && data.headline is string && data.headline.size() <= 200
+        && data.linkedinUrl is string && data.linkedinUrl.size() <= 512
+        && data.portfolioUrl is string && data.portfolioUrl.size() <= 512
+        && isValidAuthProvider(data.authProvider)
+        && data.googleConnected is bool
+        && data.googleEmail is string && data.googleEmail.size() <= 160
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserSettings(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'targetRole',
+          'weeklyGoal',
+          'defaultEmploymentType',
+          'defaultSource',
+          'currencySymbol',
+          'reminderDaysBefore',
+          'compactTable',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'targetRole',
+          'weeklyGoal',
+          'defaultEmploymentType',
+          'defaultSource',
+          'currencySymbol',
+          'reminderDaysBefore',
+          'compactTable',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && isValidId(data.uid)
+        && data.targetRole is string && data.targetRole.size() >= 1 && data.targetRole.size() <= 160
+        && data.weeklyGoal is int && data.weeklyGoal >= 1 && data.weeklyGoal <= 100
+        && isValidEmploymentType(data.defaultEmploymentType)
+        && data.defaultSource is string && data.defaultSource.size() >= 1 && data.defaultSource.size() <= 80
+        && data.currencySymbol is string && data.currencySymbol.size() >= 1 && data.currencySymbol.size() <= 8
+        && data.reminderDaysBefore is int && data.reminderDaysBefore >= 0 && data.reminderDaysBefore <= 30
+        && data.compactTable is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidJobApplication(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'localId',
+          'companyName',
+          'jobTitle',
+          'description',
+          'location',
+          'employmentType',
+          'salaryRange',
+          'jobUrl',
+          'applicationSource',
+          'applicationDate',
+          'interviewDate',
+          'status',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'localId',
+          'companyName',
+          'jobTitle',
+          'description',
+          'location',
+          'employmentType',
+          'salaryRange',
+          'jobUrl',
+          'applicationSource',
+          'applicationDate',
+          'interviewDate',
+          'status',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && isValidId(data.uid)
+        && data.localId is int && data.localId >= 1
+        && data.companyName is string && data.companyName.size() >= 1 && data.companyName.size() <= 160
+        && data.jobTitle is string && data.jobTitle.size() >= 1 && data.jobTitle.size() <= 160
+        && data.description is string && data.description.size() <= 5000
+        && data.location is string && data.location.size() <= 160
+        && isValidEmploymentType(data.employmentType)
+        && data.salaryRange is string && data.salaryRange.size() <= 120
+        && data.jobUrl is string && data.jobUrl.size() <= 512
+        && data.applicationSource is string && data.applicationSource.size() <= 80
+        && isValidIsoDate(data.applicationDate)
+        && isValidOptionalIsoDate(data.interviewDate)
+        && isValidApplicationStatus(data.status)
+        && data.notes is string && data.notes.size() <= 5000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function hasValidParentUser(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId))
+        && get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+    }
+
+    // -------------------------------------------------------------------------
+    // /users/{userId} — Private Candidate Profile (PII Strictly Isolated)
+    // -------------------------------------------------------------------------
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Edit Profile details
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'fullName',
+            'email',
+            'avatarUrl',
+            'phone',
+            'location',
+            'headline',
+            'linkedinUrl',
+            'portfolioUrl',
+            'updatedAt'
+          ])
+          ||
+          // Action: Sync Google / Auth provider metadata
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'fullName',
+            'avatarUrl',
+            'authProvider',
+            'googleConnected',
+            'googleEmail',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // -----------------------------------------------------------------------
+      // /users/{userId}/settings/{settingId} — User Preferences (Master Gate)
+      // -----------------------------------------------------------------------
+      match /settings/{settingId} {
+        allow get: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(settingId)
+          && (resource == null || existing().uid == request.auth.uid);
+
+        allow list: if false;
+
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && settingId == 'preferences'
+          && isValidUserSettings(incoming(), userId)
+          && incoming().updatedAt == request.time
+          && hasValidParentUser(userId);
+
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && settingId == 'preferences'
+          && isValidUserSettings(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'targetRole',
+            'weeklyGoal',
+            'defaultEmploymentType',
+            'defaultSource',
+            'currencySymbol',
+            'reminderDaysBefore',
+            'compactTable',
+            'updatedAt'
+          ])
+          && hasValidParentUser(userId);
+
+        allow delete: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(settingId)
+          && existing().uid == request.auth.uid;
+      }
+
+      // -----------------------------------------------------------------------
+      // /users/{userId}/applications/{applicationId} — Job Applications (Master Gate)
+      // -----------------------------------------------------------------------
+      match /applications/{applicationId} {
+        allow get: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(applicationId)
+          && (resource == null || existing().uid == request.auth.uid);
+
+        allow list: if isOwner(userId)
+          && isValidId(userId)
+          && existing().uid == request.auth.uid;
+
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(applicationId)
+          && isValidJobApplication(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasValidParentUser(userId);
+
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(applicationId)
+          && isValidJobApplication(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().localId == existing().localId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Quick Status Update
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            ||
+            // Action: Full Application Edit
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'companyName',
+              'jobTitle',
+              'description',
+              'location',
+              'employmentType',
+              'salaryRange',
+              'jobUrl',
+              'applicationSource',
+              'applicationDate',
+              'interviewDate',
+              'status',
+              'notes',
+              'updatedAt'
+            ])
+          )
+          && hasValidParentUser(userId);
+
+        allow delete: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(applicationId)
+          && existing().uid == request.auth.uid;
+      }
+    }
+  }
+}

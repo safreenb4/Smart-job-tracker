@@ -1,0 +1,302 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private candidate profile and authentication metadata strictly scoped to the owning user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Primary account email address."
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160,
+          "description": "User full display name."
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 512,
+          "description": "Profile picture URL (Google photo URL, HTTPS URL, or uploaded avatar path)."
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 48,
+          "description": "Optional phone number."
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "City, state, or region."
+        },
+        "headline": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Professional headline or target role."
+        },
+        "linkedinUrl": {
+          "type": "string",
+          "maxLength": 512,
+          "description": "LinkedIn profile URL."
+        },
+        "portfolioUrl": {
+          "type": "string",
+          "maxLength": 512,
+          "description": "Personal portfolio or GitHub URL."
+        },
+        "authProvider": {
+          "type": "string",
+          "enum": ["google", "email", "both"],
+          "maxLength": 32,
+          "description": "Authentication provider(s) linked to this account."
+        },
+        "googleConnected": {
+          "type": "boolean",
+          "description": "Whether a Google account is connected."
+        },
+        "googleEmail": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Verified Google account email address if connected."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile document was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile document was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "fullName",
+        "avatarUrl",
+        "phone",
+        "location",
+        "headline",
+        "linkedinUrl",
+        "portfolioUrl",
+        "authProvider",
+        "googleConnected",
+        "googleEmail",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Job search application preferences owned by a single user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owning user UID."
+        },
+        "targetRole": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Primary target job title."
+        },
+        "weeklyGoal": {
+          "type": "integer",
+          "description": "Target job applications per week (1-100)."
+        },
+        "defaultEmploymentType": {
+          "type": "string",
+          "enum": ["Full-time", "Part-time", "Contract", "Internship", "Freelance"],
+          "maxLength": 64,
+          "description": "Default employment type prefilled in application form."
+        },
+        "defaultSource": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Default job source."
+        },
+        "currencySymbol": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8,
+          "description": "Preferred salary currency symbol."
+        },
+        "reminderDaysBefore": {
+          "type": "integer",
+          "description": "Interview reminder lead time in days (0-30)."
+        },
+        "compactTable": {
+          "type": "boolean",
+          "description": "Whether applications table uses compact density."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when preferences were last saved."
+        }
+      },
+      "required": [
+        "uid",
+        "targetRole",
+        "weeklyGoal",
+        "defaultEmploymentType",
+        "defaultSource",
+        "currencySymbol",
+        "reminderDaysBefore",
+        "compactTable",
+        "updatedAt"
+      ]
+    },
+    "JobApplication": {
+      "title": "JobApplication",
+      "description": "Individual job application tracked by the owning user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owning user UID."
+        },
+        "localId": {
+          "type": "integer",
+          "description": "Corresponding relational application ID."
+        },
+        "companyName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Hiring company name."
+        },
+        "jobTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Role or position title."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 5000,
+          "description": "Role description summary."
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Work location or remote scope."
+        },
+        "employmentType": {
+          "type": "string",
+          "enum": ["Full-time", "Part-time", "Contract", "Internship", "Freelance"],
+          "maxLength": 64,
+          "description": "Employment classification."
+        },
+        "salaryRange": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Expected salary or hourly range."
+        },
+        "jobUrl": {
+          "type": "string",
+          "maxLength": 512,
+          "description": "External job posting URL."
+        },
+        "applicationSource": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Channel where the role was discovered."
+        },
+        "applicationDate": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "ISO date when application was submitted."
+        },
+        "interviewDate": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Optional ISO interview date (YYYY-MM-DD) or empty string."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Applied",
+            "Under Review",
+            "Interview Scheduled",
+            "Technical Round",
+            "HR Round",
+            "Offered",
+            "Rejected"
+          ],
+          "maxLength": 48,
+          "description": "Current pipeline stage."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 5000,
+          "description": "Interview prep and application notes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when application document was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when application document was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "localId",
+        "companyName",
+        "jobTitle",
+        "description",
+        "location",
+        "employmentType",
+        "salaryRange",
+        "jobUrl",
+        "applicationSource",
+        "applicationDate",
+        "interviewDate",
+        "status",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private per-user profile document containing PII, strictly restricted to the verified owner."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "Per-user job tracking preferences document under the user Master Gate."
+    },
+    "/users/{userId}/applications/{applicationId}": {
+      "schema": { "$ref": "#/entities/JobApplication" },
+      "description": "Per-user job applications subcollection under the user Master Gate."
+    }
+  }
+}

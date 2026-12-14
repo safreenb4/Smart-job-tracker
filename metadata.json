@@ -1,0 +1,8 @@
+{
+  "name": "JobTrack – Smart Job Application Tracker",
+  "description": "A full-stack SaaS job application tracking platform with live analytics, interview management, and SQLite persistence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

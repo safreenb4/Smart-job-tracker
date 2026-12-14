@@ -1,0 +1,283 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --surface-canvas: #f7f9fc;
+  --surface-sidebar: #ffffff;
+  --surface-card: #ffffff;
+  --surface-elevated: #ffffff;
+  --surface-well: #f1f5f9;
+  --border-hairline: rgba(226, 232, 240, 0.9);
+  --border-strong: rgba(203, 213, 225, 0.95);
+  --shadow-card:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 4px 12px -4px rgba(15, 23, 42, 0.04);
+  --shadow-card-hover:
+    0 2px 4px rgba(15, 23, 42, 0.05),
+    0 12px 26px -8px rgba(15, 23, 42, 0.1),
+    0 0 0 1px rgba(37, 99, 235, 0.12);
+  --shadow-elevated:
+    0 4px 10px -2px rgba(15, 23, 42, 0.06),
+    0 18px 36px -10px rgba(15, 23, 42, 0.14);
+}
+
+html.dark {
+  --surface-canvas: #0d1017;
+  --surface-sidebar: #11151e;
+  --surface-card: #161b25;
+  --surface-elevated: #1c2230;
+  --surface-well: #10141c;
+  --border-hairline: #242b3a;
+  --border-strong: #2f384b;
+  --shadow-card:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.28),
+    0 6px 16px -6px rgba(0, 0, 0, 0.32);
+  --shadow-card-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 4px 10px rgba(0, 0, 0, 0.36),
+    0 16px 32px -10px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(59, 130, 246, 0.22);
+  --shadow-elevated:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 12px 32px -6px rgba(0, 0, 0, 0.6),
+    0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: #0f172a;
+    background-color: var(--surface-canvas);
+    color-scheme: light;
+  }
+
+  html.dark {
+    color: #f3f5f8;
+    background-color: var(--surface-canvas);
+    color-scheme: dark;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    transition-duration: 180ms;
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+/* Layered SaaS surfaces & lightweight CSS-only 3D elevation */
+.surface-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-card);
+  transition:
+    background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.surface-elevated {
+  background-color: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-elevated);
+}
+
+.card-3d {
+  will-change: transform, box-shadow;
+  transform: perspective(1000px) translate3d(0, 0, 0) rotateX(0deg);
+}
+
+.card-3d:hover {
+  transform: perspective(1000px) translate3d(0, -3px, 0) rotateX(1deg);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.card-lift {
+  will-change: transform, box-shadow;
+  transform: translate3d(0, 0, 0);
+}
+
+.card-lift:hover {
+  transform: translate3d(0, -2px, 0);
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* Tactile button depth */
+.btn-primary-depth {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 1px 2px rgba(15, 23, 42, 0.14),
+    0 4px 10px -2px rgba(37, 99, 235, 0.32);
+  transition:
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-primary-depth:hover:not(:disabled) {
+  transform: translate3d(0, -1px, 0);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 2px 4px rgba(15, 23, 42, 0.16),
+    0 8px 16px -4px rgba(37, 99, 235, 0.4);
+}
+
+.btn-primary-depth:active:not(:disabled) {
+  transform: translate3d(0, 0.5px, 0);
+  box-shadow:
+    inset 0 1px 2px rgba(15, 23, 42, 0.22),
+    0 1px 2px rgba(15, 23, 42, 0.12);
+}
+
+.btn-secondary-depth {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 1px 2px rgba(15, 23, 42, 0.05);
+  transition:
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html.dark .btn-secondary-depth {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 1px 2px rgba(0, 0, 0, 0.28);
+}
+
+.btn-secondary-depth:hover:not(:disabled) {
+  transform: translate3d(0, -1px, 0);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 4px 10px -3px rgba(15, 23, 42, 0.09);
+}
+
+html.dark .btn-secondary-depth:hover:not(:disabled) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 6px 14px -4px rgba(0, 0, 0, 0.45);
+}
+
+.btn-secondary-depth:active:not(:disabled) {
+  transform: translate3d(0, 0.5px, 0);
+}
+
+/* Smooth lightweight transitions */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes panelEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes drawerEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(20px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes floatGentle {
+  0%,
+  100% {
+    transform: perspective(1000px) translate3d(0, 0, 0) rotateX(1.5deg) rotateY(-1.5deg);
+  }
+  50% {
+    transform: perspective(1000px) translate3d(0, -6px, 0) rotateX(2.5deg) rotateY(-0.5deg);
+  }
+}
+
+@keyframes floatGentleAlt {
+  0%,
+  100% {
+    transform: perspective(1000px) translate3d(0, 0, 0) rotateX(-1deg) rotateY(1.5deg);
+  }
+  50% {
+    transform: perspective(1000px) translate3d(0, -5px, 0) rotateX(0.5deg) rotateY(2deg);
+  }
+}
+
+.page-enter {
+  animation: pageEnter 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.panel-enter {
+  animation: panelEnter 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.drawer-enter {
+  animation: drawerEnter 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.float-gentle {
+  animation: floatGentle 7.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.float-gentle-alt {
+  animation: floatGentleAlt 9s ease-in-out infinite;
+  will-change: transform;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .card-3d:hover,
+  .card-lift:hover,
+  .btn-primary-depth:hover:not(:disabled),
+  .btn-secondary-depth:hover:not(:disabled),
+  .float-gentle,
+  .float-gentle-alt {
+    transform: none !important;
+    animation: none !important;
+  }
+}
